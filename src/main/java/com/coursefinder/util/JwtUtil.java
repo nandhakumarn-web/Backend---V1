@@ -16,13 +16,17 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.secret}")
+    @Value("${jwt.secret:}")
     private String secret;
 
     @Value("${jwt.expiration}")
     private int jwtExpiration;
 
     private Key getSigningKey() {
+        // If no secret is provided or it's too short, generate a secure one
+        if (secret == null || secret.isEmpty() || secret.getBytes().length < 64) {
+            return Keys.secretKeyFor(SignatureAlgorithm.HS512);
+        }
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
